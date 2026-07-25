@@ -83,6 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const activityEvents: string[] = ['mousemove', 'keydown', 'click', 'scroll'];
         const handleActivity = () => resetIdleTimer();
 
+        // createa variable to store time of last interaction
+
+        // time after last  interaction >5 minutes
+            // make a call to the token api to update tokens 
+
         activityEvents.forEach((e) => {
             window.addEventListener(e, handleActivity)
         })
@@ -97,10 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     logout();
                 } else {
                     resetIdleTimer();
+                    // make a call to the token api to update tokens
                 }
-            } else {
-                lastActiveRef.current = Date.now();
-            }
+            } 
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -108,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // start count when user logs in
         resetIdleTimer();
 
-        // clear event listeners whenuser logs out
+        // clear event listeners when user logs out
         return ()=> {
             if (IdleTimerRef.current) {
                 clearTimeout(IdleTimerRef.current);

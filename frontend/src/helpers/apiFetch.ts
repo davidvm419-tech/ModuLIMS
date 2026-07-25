@@ -1,7 +1,10 @@
+// helper function to check valid tokens
+import tokenRefresh from "./tokenRefresher";
 
-export default async function apiFetch(endpoint: string, method: string = 'GET', fetchData?: any) {
-    //base api
-    const apiBase = import.meta.env.VITE_API_URL;
+//base api
+const apiBase = import.meta.env.VITE_API_URL;
+
+export default async function apiFetch(endpoint: string, method: string = 'GET', fetchData?: any): Promise<Response> {
 
     let token = localStorage.getItem('accessToken'); // get token from local storage
     const headers: Record<string, string> = { // construct the request headers
@@ -27,47 +30,24 @@ export default async function apiFetch(endpoint: string, method: string = 'GET',
         
         // if access tokens expires try to refresh the token
         if (response.status === 401) {
-            const refreshToken = localStorage.getItem('refreshToken');
-
-            if (refreshToken) {
                 
-                // call the refresh token api
-                const refreshResponse = await fetch(`${apiBase}/api/token/refresh/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ refresh: refreshToken}),
-                });
+            // call the refresh token api
+            const refreshResponse = await tokenRefresh();
 
-                if (refreshResponse.ok) {
-                    const data = await refreshResponse.json();
+            if (refreshResponse) {
+                const updatedToken = localStorage.getItem('accessToken');
 
-                    // save the new tokens on storage adn safeguard in case token rotation is disabled
-                    localStorage.setItem('accessToken', data.access);
+                // update headers with new token and retry the original fetch
+                headers['Authorization'] = `Bearer ${updatedToken}`;
+                options.headers = headers;
 
-                    if (data.refresh) {
-                        localStorage.setItem('refreshToken', data.refresh);
-                    }
-
-                    // update headers with new token and retry the original fetch
-                    headers['Authorization'] = `Bearer ${data.access}`;
-                    options.headers = headers;
-
-                    response = await fetch(`${apiBase}/${endpoint}/`, options);
-
-                    // if 30 minutes token is invalid close user session
-                } else {
-                    localStorage.clear()
-                    window.location.href = '/login';
-                }
+                response = await fetch(`${apiBase}/${endpoint}/`, options);
                 
             // return user to login in case that refresh token is not found
             } else {
                 localStorage.clear()
                 window.location.href = '/login';
             }
-
         }
 
         return response;
