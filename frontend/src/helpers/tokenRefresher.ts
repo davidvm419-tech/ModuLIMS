@@ -1,6 +1,5 @@
 //base api
-const apiBase = import.meta.env.VITE_API_URL;
-
+const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export default async function tokenRefresh(): Promise<boolean> {
 

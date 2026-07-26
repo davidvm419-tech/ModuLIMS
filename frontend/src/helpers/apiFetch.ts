@@ -2,7 +2,7 @@
 import tokenRefresh from "./tokenRefresher";
 
 //base api
-const apiBase = import.meta.env.VITE_API_URL;
+const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
 export default async function apiFetch(endpoint: string, method: string = 'GET', fetchData?: any): Promise<Response> {
 
