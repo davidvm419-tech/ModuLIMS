@@ -9,8 +9,12 @@ import Loading from "../ui/Loading";
 // interface and types imports
 import type { AuthContextType, UserLogin, UserProfile } from "../../interfaces/users";
 
+// helper functions
+import tokenRefresh from "../../helpers/tokenRefresher";
+
 // 30 minutes in milliseconds for user inactivity
 const THIRTY_MINUTES: number = 30 * 60 * 1000;
+const FIVE_MINUTES:  number = 5 * 60 * 1000;
 
 // create context object typed to authentication interface
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -61,10 +65,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     // check user inactivity to close the session after 30 minutes
+    // and refresh tokens if five minutes passed, to avoid unexpected logouts
     useEffect(()=> {
         if (!isAuthenticated){
             return;
         } 
+
+        const  silentTokenRefresher = async ()=> {
+            const response =  await tokenRefresh();
+
+            if (!response) {
+                console.warn('Obtención de tokens fallida. Cerrando sesión')
+                logout();
+            }
+        };
 
         const resetIdleTimer = () => {
             lastActiveRef.current = Date.now();
@@ -81,12 +95,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // tracking user activity on the system
         const activityEvents: string[] = ['mousemove', 'keydown', 'click', 'scroll'];
-        const handleActivity = () => resetIdleTimer();
+        
+        const handleActivity = () => {
+            const timeSinceLastActivity: number = Date.now() - lastActiveRef.current;
 
-        // createa variable to store time of last interaction
+            // if more than 5 minutes passed  updated tokens 
+            if  (timeSinceLastActivity > FIVE_MINUTES) {
+                silentTokenRefresher();
+            }
 
-        // time after last  interaction >5 minutes
-            // make a call to the token api to update tokens 
+            resetIdleTimer();
+        };
 
         activityEvents.forEach((e) => {
             window.addEventListener(e, handleActivity)
@@ -95,14 +114,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // tracking if user changes tab and is not on the system
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') {
-                const timeAway = Date.now() - lastActiveRef.current;
+                const timeAway: number= Date.now() - lastActiveRef.current;
                 
                 if (timeAway >= THIRTY_MINUTES) {
                     console.warn('Cerrando sesión por inactividad');
                     logout();
                 } else {
+
+                    if (timeAway > FIVE_MINUTES) {
+                        silentTokenRefresher();
+                    }
                     resetIdleTimer();
-                    // make a call to the token api to update tokens
                 }
             } 
         };
@@ -119,8 +141,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
 
             activityEvents.forEach((e) => {
-                window.removeEventListener(e, handleActivity)
+                window.removeEventListener(e, handleActivity);
             })
+
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, [isAuthenticated])
 

@@ -4,6 +4,13 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AuthProvider, useAuth } from '../AuthContext';
 import type { UserProfile, UserLogin } from '../../../interfaces/users';
+import tokenRefresh from '../../../helpers/tokenRefresher';
+
+
+// Mock the tokenRefresh function
+vi.mock('../../../helpers/tokenRefresher', () => ({
+  default: vi.fn(),
+}));
 
 // test data
 const user: UserProfile = { 
@@ -29,9 +36,14 @@ describe('AuthContext', () => { //shows nice text on the terminal
   beforeEach(() => {
     // clear storage before each test
     localStorage.clear();
+
     // set faketimers and clear them before each test
     vi.clearAllMocks();
     vi.useFakeTimers();
+
+    // set success for refreshToken
+    vi.mocked(tokenRefresh).mockImplementation(async () => true);
+
   });
 
   // clear fake timers afteareach test
@@ -114,34 +126,7 @@ describe('AuthContext', () => { //shows nice text on the terminal
     expect(localStorage.getItem('user')).toBeNull();
   });
 
-  it('check that timer resets and session is still alive after user interacts', () => {
-    localStorage.setItem('accessToken', authData.access);
-    localStorage.setItem('refreshToken', authData.refresh);
-    localStorage.setItem('user', JSON.stringify(user));
-
-    const { result } = renderHook(() => useAuth(),  { wrapper });
-
-    // simulate 25 minutes have passed
-    act(() => {
-      vi.advanceTimersByTime(25 * 60 * 1000);
-    });
-
-    // simulate user interaction
-    act(() => {
-      window.dispatchEvent(new Event('keydown'));
-    });
-
-    // simulate another 25 minutes have passed
-    act(() => {
-      vi.advanceTimersByTime(25 * 60 * 1000);
-    });
-
-    // session should still be alive
-    expect(result.current.user).toEqual(user);
-    expect(result.current.isAuthenticated).toBe(true);
-  });
-
-  it('check that session is closed after 30 minutes in other window', () => {
+    it('check that session is closed after 30 minutes in other window', () => {
     localStorage.setItem('accessToken', authData.access);
     localStorage.setItem('refreshToken', authData.refresh);
     localStorage.setItem('user', JSON.stringify(user));
@@ -178,8 +163,81 @@ describe('AuthContext', () => { //shows nice text on the terminal
     expect(result.current.isAuthenticated).toBe(false);
   });
 
+  it('check that timer resets, session is still alive after user interacts and tokens are refresh if more than 5 minutes passed', async () => {
+    localStorage.setItem('accessToken', authData.access);
+    localStorage.setItem('refreshToken', authData.refresh);
+    localStorage.setItem('user', JSON.stringify(user));
+
+    const { result } = renderHook(() => useAuth(),  { wrapper });
+
+    // simulate 8 minutes have passed
+    await act(async ()  => {
+      vi.advanceTimersByTime(8 * 60 * 1000);
+    });
+
+    // simulate user interaction
+    act(() => {
+      window.dispatchEvent(new Event('keydown'));
+    });
+
+    // check that tokenRefresh was called
+    expect(tokenRefresh).toHaveBeenCalledTimes(1);
+
+    // simulate another 25 minutes have passed
+    act(() => {
+      vi.advanceTimersByTime(25 * 60 * 1000);
+    });
+
+    // session should still be alive
+    expect(result.current.user).toEqual(user);
+    expect(result.current.isAuthenticated).toBe(true);
+  });
+
+    it('check that timer resets, session is still alive after user leaves the tab and tokens are refresh if more than 5 minutes passed', async () => {
+    localStorage.setItem('accessToken', authData.access);
+    localStorage.setItem('refreshToken', authData.refresh);
+    localStorage.setItem('user', JSON.stringify(user));
+
+    const { result } = renderHook(() => useAuth(),  { wrapper });
+
+    // simulates user leaves the system tab    
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value:  'hidden',
+    });
+
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    // simulates 10 minutes have passed
+    await act( async () => {
+      vi.advanceTimersByTime(10 * 60  * 1000);
+    });
+
+    // simulates user returns to system tab
+    Object.defineProperty(document, 'visibilityState',{
+      configurable: true,
+      value: 'visible'
+    });
+
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(tokenRefresh).toHaveBeenCalledTimes(1);
+    
+    // simulates another 20 minutes have passed
+    await act( async () => {
+      vi.advanceTimersByTime(20 * 60  * 1000);
+    });
+
+    // session should be alive
+    expect(result.current.user).toEqual(user);
+    expect(result.current.isAuthenticated).toBe(true);
+  });
+
   it('check that useAuth throws an error if is used outside the provider', () => {
-  
     expect(() => renderHook(() => useAuth())).toThrow(
       'useAuth must be used with an AuthProvider'
     );
