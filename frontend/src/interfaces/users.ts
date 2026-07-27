@@ -15,10 +15,20 @@ export interface UserLogin {
     user: UserProfile;
 }
 
-export interface AuthContextType{
+export interface AuthContextType {
     user: UserProfile | null;
     isAuthenticated: boolean;
     loading: boolean;
     login: (authData: UserLogin) => void;
     logout: () => void;
 }
+
+export type LaboratoryRoles =
+    'ASSISTANT' |
+    'AUXILIARY' |
+    'LABORATORY ANALYST' |
+    'QUALITY ANALYST' |
+    'LABORATORY COORDINATOR' |
+    'QUALITY CHIEF' |
+    'DIRECTOR' |
+    'ADMINISTRATOR';
