@@ -3,9 +3,6 @@ import { createContext, useContext, useState, useEffect, useRef} from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom"
 
-// components imports
-import Loading from "../ui/Loading";
-
 // interface and types imports
 import type { AuthContextType, UserLogin, UserProfile } from "../../interfaces/users";
 
@@ -147,12 +144,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
     }, [isAuthenticated])
-
-    if (loading) {
-        return (
-            <Loading message='Cargando...'/>
-        );
-    }
 
     return (
         <AuthContext.Provider value={{user, isAuthenticated, loading, login, logout,

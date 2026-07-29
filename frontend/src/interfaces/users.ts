@@ -6,7 +6,7 @@ export interface LoginData {
 export interface UserProfile {
     id:  number;
     username: string;
-    role: string;
+    rol: string;
 }
 
 export interface UserLogin {
@@ -23,7 +23,7 @@ export interface AuthContextType {
     logout: () => void;
 }
 
-export type LaboratoryRoles =
+export type UserRoles =
     'ASSISTANT' |
     'AUXILIARY' |
     'LABORATORY ANALYST' |

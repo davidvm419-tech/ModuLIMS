@@ -105,9 +105,10 @@ export default function Login(){
       <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-8 bg-primary/10">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
             <img 
-            className="mx-auto h-50 w-auto object-contain rounded-2xl" 
-            src="/images/logo.png" 
-            alt="Microbial systems logo"/>
+                className="mx-auto h-50 w-auto object-contain rounded-2xl" 
+                src="/images/logo.png" 
+                alt="Microbial systems logo"
+            />
 
             <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-accent">Iniciar sesión en ModuLims</h2>
         </div>
