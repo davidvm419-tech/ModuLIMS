@@ -22,13 +22,3 @@ export interface AuthContextType {
     login: (authData: UserLogin) => void;
     logout: () => void;
 }
-
-export type UserRoles =
-    'ASSISTANT' |
-    'AUXILIARY' |
-    'LABORATORY ANALYST' |
-    'QUALITY ANALYST' |
-    'LABORATORY COORDINATOR' |
-    'QUALITY CHIEF' |
-    'DIRECTOR' |
-    'ADMINISTRATOR';

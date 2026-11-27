@@ -26,7 +26,7 @@ class UserAdminAPITestCase(UserBaseAdminData, APITestCase):
             email = 'peter@test.com',
             username = 'peter_admin',
             job_title = 'Coordinador de Labratorio',
-            rol = 'LABORATORY COORDINATOR',
+            role = 'LABORATORY COORDINATOR',
         )
 
         # save hashed password in database
@@ -193,7 +193,7 @@ class UserSelfUpdateAPITestCase(UserBaseProfileData, APITestCase):
             email = 'doe@test.com',
             username = 'john_doe',
             job_title = 'Analista de Microbiología',
-            rol = 'LABORATORY ANALYST',
+            role = 'LABORATORY ANALYST',
         )
 
         # save hashed password in database

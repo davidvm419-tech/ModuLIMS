@@ -21,10 +21,11 @@ from rest_framework_simplejwt.views import   TokenRefreshView # default view to 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api-auth/', include('rest_framework.urls')),
+    path('api/', include('assays.urls')),
+    path('api/', include('clients.urls')),
+    path('api/', include('permissions.urls')),
     path('api/', include('samples.urls')),
     path('api/', include('users.urls')),
-    path('api/', include('clients.urls')),
-    path('api/', include('assays.urls')),
     
     #path  for JWT refreshing
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh')

@@ -21,7 +21,7 @@ class User(AbstractUser):
     # django default username (no spaces valid)
     username = models.CharField('Nombre de usuario', max_length=80, unique=True)
     job_title = models.CharField('Cargo', max_length=80)
-    rol = models.CharField('Rol', choices=LABORATORY_ROLES, default='ASSISTANT')
+    role = models.ForeignKey('permissions.Role', on_delete=models.CASCADE, related_name="users")
     sign = models.ImageField('Firma BPD', blank=True)
     is_active = models.BooleanField(default=True)
 

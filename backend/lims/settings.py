@@ -67,10 +67,11 @@ INSTALLED_APPS = [
     'rest_framework',
     
     # apps
+    'assays',
+    'clients',
+    'permissions',
     'samples',
     'users',
-    'clients',
-    'assays',
 ]
 
 MIDDLEWARE = [
